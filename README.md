@@ -1,15 +1,13 @@
 # Sistema Escolar con Django
 
-Aplicación web académica que centraliza el acceso a catálogos, inscripción, tutorías y usuarios. La versión actual usa PostgreSQL y permite consultar y registrar carreras desde el portal, así como administrar carreras y planes de estudio desde el panel de Django.
-
-El alcance funcional se revisó en el [commit `7d1f559` del repositorio](https://github.com/Michellee234/DjangoEscuela/tree/7d1f559963fbdb505aca5b642d7380bbbeb16574). Ese commit y el ZIP de referencia usan SQLite. La configuración local actual del proyecto usa PostgreSQL.
+Aplicación web académica desarrollada con Django. La configuración actual utiliza SQLite. Desde Catálogos se administran carreras, planes, materias y grupos; cada materia puede asignarse a varios grupos y cada grupo puede incluir varias materias.
 
 ## Alcance actual
 
 | Módulo | Ruta | Estado de la versión revisada |
 | --- | --- | --- |
 | Inicio | `/` | Pantalla principal y menú de navegación. |
-| Catálogos | `/catalogos/` | Menú de catálogos. La opción Carreras permite consultar y registrar carreras. Alumnos, Materias y Grupos aparecen como opciones informativas. |
+| Catálogos | `/catalogos/` | Administración de carreras, planes, materias y grupos. Desde Materias se pueden asignar una o varias materias a grupos. |
 | Inscripción | `/inscripcion/` | Menú con opciones para registrar, consultar, modificar y cancelar una inscripción. Los flujos están pendientes de implementación. |
 | Tutorías | `/tutorias/` | Pantalla informativa del módulo. La gestión de tutorías está pendiente de implementación. |
 | Usuarios | `/usuarios/` | Formulario visual con correo, nombre y teléfono. El guardado de usuarios desde este formulario está pendiente. |
@@ -18,7 +16,7 @@ El alcance funcional se revisó en el [commit `7d1f559` del repositorio](https:/
 
 ## Instalación local
 
-Usa **Python 3.12**, **Django 5.1.1**, un servidor de **PostgreSQL** en ejecución y el controlador **Psycopg**. Django 5.1 requiere [PostgreSQL 13 o superior](https://docs.djangoproject.com/en/5.1/ref/databases/#postgresql-notes). Si ya tienes una copia del proyecto, entra en la carpeta donde está `manage.py` y crea el entorno virtual. Para obtener una copia desde GitHub, usa Git.
+El entorno local verificado usa **Python 3.14.4**, **Django 6.1.2** y SQLite. Si ya tienes una copia del proyecto, entra en la carpeta donde está `manage.py` y crea el entorno virtual. Para obtener una copia desde GitHub, usa Git.
 
 ```bash
 git clone https://github.com/Michellee234/DjangoEscuela.git
@@ -35,38 +33,17 @@ source .venv/bin/activate
 En Windows con PowerShell:
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
 Instala las dependencias con el entorno activo:
 
 ```bash
-python -m pip install "Django==5.1.1" "psycopg[binary]>=3.1.8,<4"
+python -m pip install "Django==6.1.2"
 ```
 
-### Configurar PostgreSQL
-
-1. Inicia el servidor de PostgreSQL. En macOS, puedes hacerlo con **Postgres.app**.
-2. Crea o selecciona la base `gestion_escolar`. Usa un rol de PostgreSQL con permiso para conectarse y crear tablas en el esquema que utiliza Django. En un entorno local, puedes usar el rol propietario de la base.
-3. Revisa `sistema_escolar/settings.py`. Si tu copia aún apunta a SQLite, reemplaza el bloque `DATABASES` con una configuración de PostgreSQL como la siguiente. Si ya tienes configurado PostgreSQL, usa los valores de tu instalación.
-
-```python
-import os
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME", "gestion_escolar"),
-        "USER": os.environ["DB_USER"],
-        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-        "HOST": os.environ.get("DB_HOST", "localhost"),
-        "PORT": os.environ.get("DB_PORT", "5432"),
-    }
-}
-```
-
-Con este ejemplo, define `DB_USER` en la misma terminal antes de ejecutar Django (`export DB_USER=tu_usuario` en macOS o Linux, o `$env:DB_USER = 'tu_usuario'` en PowerShell). Define `DB_PASSWORD` si el servidor solicita contraseña y ajusta `DB_NAME`, `DB_HOST` y `DB_PORT` si tu instalación usa otros valores. Guarda las credenciales como variables de entorno.
+SQLite queda configurado en `sistema_escolar/settings.py`; no es necesario instalar ni iniciar un servidor de base de datos. El archivo local es `sistema_escolar/db.sqlite3`.
 
 ### Aplicar migraciones y ejecutar el sistema
 
@@ -76,7 +53,7 @@ python manage.py check
 python manage.py runserver
 ```
 
-Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). `migrate` aplica la estructura de tablas en la base PostgreSQL que ya creaste. Si necesitas conservar registros de una base SQLite anterior, la transferencia de esos datos es un paso aparte.
+Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). `migrate` crea y actualiza las tablas en SQLite, incluida la tabla intermedia que permite asociar materias y grupos. Ejecuta este comando después de descargar cambios que incluyan nuevas migraciones.
 
 Para ingresar al panel administrativo, crea una cuenta local con `python manage.py createsuperuser` desde otra terminal con el entorno activo y abre [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/).
 
@@ -87,7 +64,16 @@ Para ingresar al panel administrativo, crea una cuenta local con `python manage.
 3. Captura la clave, el nombre y la duración. Para una demostración puedes usar `TIC01`, `Ingeniería en TIC` y `9` con una clave que todavía no exista en tu base.
 4. Presiona **Guardar**. La aplicación regresa al catálogo y muestra el nuevo registro en la tabla.
 
-La clave admite hasta 10 caracteres y debe ser única. Si intentas registrarla por segunda vez, el formulario muestra un error y conserva el registro original. Para modificar o eliminar una carrera en esta versión, utiliza el panel de administración.
+La clave admite hasta 10 caracteres y debe ser única. Si intentas registrarla por segunda vez, el formulario muestra un error y conserva el registro original. Desde el listado también puedes editar o eliminar una carrera.
+
+## Asignar materias a grupos
+
+1. En el menú lateral, abre **Catálogos** y selecciona **Materias**.
+2. En la materia que deseas asignar, haz clic en **Asignar a grupos**.
+3. Selecciona uno o varios grupos y guarda los cambios.
+4. En **Grupos**, la columna **Materias** muestra las materias asignadas.
+
+La relación es de muchos a muchos: una materia puede ofrecerse en varios grupos y un grupo puede tener varias materias. La selección se guarda mediante la tabla intermedia `catalogos_materia_grupos`.
 
 ## Estructura técnica
 
@@ -95,12 +81,12 @@ La clave admite hasta 10 caracteres y debe ser única. Si intentas registrarla p
 | --- | --- |
 | `manage.py` | Comandos locales de Django, como migrar la base e iniciar el servidor. |
 | `sistema_escolar/settings.py` y `sistema_escolar/urls.py` | Configuración de Django y distribución de rutas por app. |
-| `catalogos/` | Modelos `Carrera` y `Plan`, formulario `CarreraForm`, vistas, rutas y migraciones. |
+| `catalogos/` | Modelos `Carrera`, `Plan`, `Materia` y `Grupo`; formularios, vistas, rutas y migraciones, incluida la asignación de materias a grupos. |
 | `inicio/`, `inscripcion/`, `tutorias/`, `usuarios/` y `alumnos/` | Apps del portal escolar en distintos estados de implementación. |
 | `templates/base.html` | Plantilla común de Django que integra la estructura de SB Admin. |
 | `static/` | Recursos CSS y JavaScript de SB Admin, incluido Bootstrap 5.2.3. |
 
-Django dirige cada solicitud a una vista según la URL. En el listado de carreras, la vista consulta el modelo `Carrera` mediante el ORM y entrega los registros a `catalogos/listarCarreras.html`. En el alta, `CarreraForm` valida los datos, el ORM guarda el registro en PostgreSQL y la vista redirige al listado.
+Django dirige cada solicitud a una vista según la URL. En los catálogos, las vistas consultan y guardan los registros mediante el ORM y renderizan las plantillas de cada módulo.
 
 ### Plantilla y diseño de la interfaz
 
@@ -114,20 +100,21 @@ Crédito de la plantilla a [Start Bootstrap](https://startbootstrap.com/template
 | --- | --- | --- |
 | `Carrera` | `catalogos_carrera` | `id` (clave primaria), `clave` (texto, máximo 10, única), `nombre` (texto, máximo 50), `duracion` (entero, valor predeterminado 10). |
 | `Plan` | `catalogos_plan` | `id` (clave primaria), `clave` (texto, máximo 20), `nombre` (texto, máximo 50), `carrera_id` (clave foránea obligatoria). |
+| `Materia` | `catalogos_materia` | `id`, `claveMateria`, `nombre`, `plan_id` y relación muchos a muchos con `Grupo`. |
+| `Grupo` | `catalogos_grupo` | `id`, `clave`, `nombre`, `carrera_id` y relación muchos a muchos con `Materia`. |
 
-Una carrera puede tener cero o varios planes de estudio. Cada plan pertenece a una carrera. La relación aplica eliminación en cascada cuando se elimina una carrera a través de Django.
+Una carrera puede tener cero o varios planes y grupos. Cada plan pertenece a una carrera y cada materia a un plan. La relación entre materias y grupos es muchos a muchos y permite asignar materias desde el catálogo.
 
 ## Pruebas y pendientes
 
-Los resultados siguientes corresponden al commit `7d1f559`, verificado con una base SQLite nueva. Para incorporar evidencia de la versión con PostgreSQL, ejecuta nuevamente las comprobaciones de migraciones, registro y listado de carreras en `gestion_escolar`.
+La configuración de Django se comprobó con `python manage.py check`, y las migraciones locales se aplicaron con `python manage.py migrate`, incluida `catalogos.0006_materia_grupos`.
 
 | Comprobación | Resultado observado |
 | --- | --- |
-| Configuración, migraciones y correspondencia entre modelos y migraciones | `check`, `migrate` y `makemigrations --check --dry-run` terminaron correctamente. |
-| Inicio, Catálogos, Inscripción, Tutorías y Usuarios | Las cinco pantallas principales respondieron correctamente. |
-| Consulta y alta de carreras | Se mostró el mensaje de catálogo vacío, se registró una carrera y el listado mostró la fila guardada. |
-| Clave de carrera duplicada | El formulario mostró un error y la base conservó un solo registro. |
-| Edición y eliminación de carreras desde el portal | Los botones del listado están sin conectar. Al abrir las pantallas por sus rutas, Django devolvió un error de plantilla. |
-| Listados administrativos de carreras y planes | Ambos abrieron con una sesión administrativa. |
+| Comprobación | Resultado |
+| --- | --- |
+| Configuración de Django | `python manage.py check` terminó sin errores. |
+| Migración de la relación Materia–Grupo | `catalogos.0006_materia_grupos` se aplicó correctamente en la base local. |
+| Pruebas automatizadas | Aún no hay pruebas automatizadas definidas para la asignación de materias a grupos. |
 
-`python manage.py test` encontró cero pruebas definidas en los archivos del proyecto. Quedan pendientes la edición y eliminación desde el portal, la gestión de alumnos, materias y grupos, los flujos de inscripción y tutorías y el registro de usuarios desde su formulario.
+El estado funcional de los demás módulos no se volvió a verificar en esta actualización.
