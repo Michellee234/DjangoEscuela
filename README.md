@@ -11,7 +11,7 @@ Aplicación web académica desarrollada con Django. La configuración actual uti
 | Inscripción | `/inscripcion/` | Menú con opciones para registrar, consultar, modificar y cancelar una inscripción. Los flujos están pendientes de implementación. |
 | Tutorías | `/tutorias/` | Pantalla informativa del módulo. La gestión de tutorías está pendiente de implementación. |
 | Usuarios | `/usuarios/` | Formulario visual con correo, nombre y teléfono. El guardado de usuarios desde este formulario está pendiente. |
-| Alumnos | Sin ruta propia | App incluida en la configuración del proyecto, pendiente de modelos y pantallas. |
+| Alumnos | `/alumnos/` | Vista de alumnos, además de botones para editar, eliminar alumnos y agregar. |
 | Administración de Django | `/admin/` | Panel para administrar carreras y planes de estudio con una cuenta autorizada. |
 
 ## Instalación local
