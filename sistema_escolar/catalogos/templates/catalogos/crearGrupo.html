@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Agregar grupo{% endblock %}
+
+{% block content %}
+    <h2>Agregar grupo</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{% url 'listarGrupos' carrera_id %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+{% endblock %}
+
