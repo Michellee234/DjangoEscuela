@@ -1,12 +1,16 @@
-{% extends 'base.html'%}
+{% extends "base.html" %}
+
+{% block title %}Eliminar carrera{% endblock %}
 
 {% block content %}
-    <form action="" method="post">
-        {% csrf_token %} 
-        <h3>Estas seguro de eliminar la carrera: {{carrera.nombre}}?</h3>
-        <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
-        <a href="{% url 'listarCarreras' %}" class="btn btn-success">No, Cancelar</a>
-    
+    <h2>Eliminar carrera</h2>
+    <form action="" method="post" class="mt-3">
+        {% csrf_token %}
+        <div class="alert alert-danger">
+            ¿Seguro que deseas eliminar la carrera <strong>{{ carrera.nombre }}</strong>?
+            También se eliminarán sus planes de estudio.
+        </div>
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+        <a href="{% url 'listarCarreras' %}" class="btn btn-outline-secondary">No, cancelar</a>
     </form>
-
 {% endblock %}

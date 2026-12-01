@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="mb-0">{{ titulo }}</h2>
+        <a href="{% url url_crear %}" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo</a>
+    </div>
+    {% if descripcion %}<p class="text-muted">{{ descripcion }}</p>{% endif %}
+
+    {% if hay_busqueda %}
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-sm-6 col-md-4">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar...">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-secondary" type="submit">Buscar</button>
+            {% if q %}<a href="{% url url_lista %}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+        </div>
+    </form>
+    {% endif %}
+
+    {% if filas %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    {% for e in encabezados %}<th>{{ e }}</th>{% endfor %}
+                    <th class="text-end">Opciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in filas %}
+                <tr>
+                    {% for v in fila.valores %}<td>{{ v }}</td>{% endfor %}
+                    <td class="text-end text-nowrap">
+                        <a href="{% url url_editar fila.pk %}" class="btn btn-sm btn-secondary">Editar</a>
+                        <a href="{% url url_eliminar fila.pk %}" class="btn btn-sm btn-danger">Eliminar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Anterior</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Siguiente</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="alert alert-warning">No hay registros{% if q %} que coincidan con la búsqueda{% endif %}.</div>
+    {% endif %}
+{% endblock %}

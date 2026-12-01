@@ -6,7 +6,6 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta name="description" content="Sistema de administración escolar" />
-        <meta name="author" content="" />
         <title>{% block title %}Sistema Escolar{% endblock %} - Sistema Escolar</title>
         <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
         <script src="{% static 'js/all.js' %}" crossorigin="anonymous"></script>
@@ -17,19 +16,20 @@
         <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
             <a class="navbar-brand ps-3" href="{% url 'inicio' %}">Sistema Escolar</a>
             <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" type="button" aria-label="Mostrar u ocultar menú"><i class="fas fa-bars"></i></button>
-            <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
-                <div class="input-group">
-                    <input class="form-control" type="text" placeholder="Buscar..." aria-label="Buscar..." aria-describedby="btnNavbarSearch" />
-                    <button class="btn btn-primary" id="btnNavbarSearch" type="button"><i class="fas fa-search"></i></button>
-                </div>
-            </form>
-            <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+            <ul class="navbar-nav ms-auto me-3 me-lg-4">
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                        <li><a class="dropdown-item" href="#!">Configuración</a></li>
-                        <li><hr class="dropdown-divider" /></li>
-                        <li><a class="dropdown-item" href="#!">Cerrar sesión</a></li>
+                        {% if user.is_authenticated %}
+                        <li>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                            </form>
+                        </li>
+                        {% else %}
+                        <li><a class="dropdown-item" href="{% url 'login' %}">Iniciar sesión</a></li>
+                        {% endif %}
                     </ul>
                 </li>
             </ul>
@@ -42,27 +42,31 @@
                     <div class="sb-sidenav-menu">
                         <div class="nav">
                             <div class="sb-sidenav-menu-heading">Principal</div>
-                            <a class="nav-link {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}" href="{% url 'inicio' %}">
+                            <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'inicio' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-home"></i></div>
                                 Inicio
                             </a>
 
                             <div class="sb-sidenav-menu-heading">Módulos</div>
-                            <a class="nav-link {% if request.resolver_match.url_name == 'catalogos' %}active{% endif %}" href="{% url 'catalogos' %}">
+                            <a class="nav-link {% if '/catalogos/' in request.path %}active{% endif %}" href="{% url 'catalogos' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-book"></i></div>
                                 Catálogos
                             </a>
-                            <a class="nav-link {% if request.resolver_match.url_name == 'tutorias' %}active{% endif %}" href="{% url 'tutorias' %}">
+                            <a class="nav-link {% if '/alumnos/' in request.path %}active{% endif %}" href="{% url 'alumnos' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-user-graduate"></i></div>
+                                Alumnos
+                            </a>
+                            <a class="nav-link {% if '/inscripcion/' in request.path %}active{% endif %}" href="{% url 'inscripcion' %}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
+                                Inscripción
+                            </a>
+                            <a class="nav-link {% if '/tutorias/' in request.path %}active{% endif %}" href="{% url 'tutorias' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-chalkboard-teacher"></i></div>
                                 Tutorías
                             </a>
-                            <a class="nav-link {% if request.resolver_match.url_name == 'usuarios' %}active{% endif %}" href="{% url 'usuarios' %}">
+                            <a class="nav-link {% if '/usuarios/' in request.path %}active{% endif %}" href="{% url 'usuarios' %}">
                                 <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
                                 Usuarios
-                            </a>
-                            <a class="nav-link {% if request.resolver_match.url_name == 'inscripcion' %}active{% endif %}" href="{% url 'inscripcion' %}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
-                                Inscripción
                             </a>
                         </div>
                     </div>
@@ -77,21 +81,15 @@
             <div id="layoutSidenav_content">
                 <main>
                     <div class="container-fluid px-4 pt-4">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                        {% endfor %}
                         {% block content %}{% endblock %}
                     </div>
                 </main>
-                <footer class="py-4 bg-light mt-auto">
-                    <div class="container-fluid px-4">
-                        <div class="d-flex align-items-center justify-content-between small">
-                            <div class="text-muted">Copyright &copy; Sistema Escolar 2026</div>
-                            <div>
-                                <a href="#">Política de privacidad</a>
-                                &middot;
-                                <a href="#">Términos y condiciones</a>
-                            </div>
-                        </div>
-                    </div>
-                </footer>
             </div>
         </div>
 

@@ -1,6 +1,5 @@
-from django.urls import path
-from . import views
+from sistema_escolar.crud import rutas_crud
 
-urlpatterns = [
-    path('', views.inicio, name='usuarios'),
-]
+from .views import usuarios
+
+urlpatterns = rutas_crud('usuarios', usuarios)
